@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Agentic AI</title>
+    <style>
+        :root {
+            --primary-color: #6a11cb;
+            --secondary-color: #2575fc;
+            --background-color: #f0f2f5;
+            --card-background: #ffffff;
+            --text-color: #333;
+            --light-text-color: #666;
+            --border-color: #e0e0e0;
+            --success-color: #28a745;
+            --error-color: #dc3545;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--background-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+        }
+        .header-bar {
+            background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 20px;
+            text-align: center;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+        .container {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 20px;
+            max-width: 1200px;
+            margin: auto;
+        }
+        .control-panel, .results-panel {
+            background: var(--card-background);
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+        h1, h2, h3 { color: var(--primary-color); }
+        h1 { font-size: 2em; margin-bottom: 5px; }
+        h2 { border-bottom: 2px solid var(--border-color); padding-bottom: 10px; margin-bottom: 20px; }
+        textarea, input[type="file"], button {
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 16px;
+            box-sizing: border-box;
+            margin-bottom: 15px;
+            border: 1px solid var(--border-color);
+        }
+        button {
+            color: white;
+            font-weight: bold;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s ease-in-out;
+        }
+        #generate-btn { background: linear-gradient(90deg, var(--primary-color), var(--secondary-color)); }
+        #generate-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 12px rgba(106, 17, 203, 0.3); }
+        #generate-btn:disabled { background: #ccc; cursor: not-allowed; }
+        .scenario-btn { background-color: var(--success-color); }
+        .result-card {
+            background: #f9f9f9;
+            border-left: 4px solid var(--secondary-color);
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 8px;
+        }
+        pre {
+            background-color: #e9ebee;
+            padding: 15px;
+            border-radius: 5px;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            font-family: 'Courier New', Courier, monospace;
+        }
+        .loader {
+            text-align: center;
+            padding: 20px;
+            display: none;
+        }
+        .error-message {
+            background-color: #f8d7da;
+            color: #721c24;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            display: none;
+        }
+        .strategy-source-label {
+            font-size: 0.9em;
+            font-weight: bold;
+            padding: 5px 10px;
+            border-radius: 15px;
+            color: white;
+            display: inline-block;
+            margin-bottom: 10px;
+        }
+        #agent-log-container {
+            background-color: #2d2d2d;
+            color: #00ff41;
+            font-family: 'Courier New', Courier, monospace;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            max-height: 200px;
+            overflow-y: auto;
+            font-size: 0.9em;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header-bar">
+        <h1>Interactive Agentic AI</h1>
+        <p>Define your business goal, upload data, and get an autonomous marketing strategy.</p>
+    </div>
+
+    <div class="container">
+        <div class="control-panel">
+            <h2>Control Center</h2>
+            <form id="agent-form">
+                <h3>1. Your Business Goal</h3>
+                <textarea id="goal" name="goal" rows="4" placeholder="e.g., 'My restaurant sales dropped significantly last month...'"></textarea>
+
+                <h3>2. Your Data File (.csv)</h3>
+                <input type="file" id="data-file" name="data_file" accept=".csv">
+                
+                <button type="submit" id="generate-btn">🚀 Generate Strategy</button>
+            </form>
+            <hr style="margin: 20px 0;">
+            <h3>Or Use a Demo Scenario:</h3>
+            <button class="scenario-btn" data-scenario="sales_drop">📉 Sales Recovery</button>
+            <button class="scenario-btn" data-scenario="new_product">✨ New Product Launch</button>
+        </div>
+
+        <div class="results-panel">
+            <h2>Agent Execution Results</h2>
+            <div id="results-content">
+                <p>Results will appear here once you generate a strategy.</p>
+            </div>
+            <div class="loader" id="loader"></div>
+            <div class="error-message" id="error-container"></div>
+        </div>
+    </div>
+
+    <script>
+        const form = document.getElementById('agent-form');
+        const generateBtn = document.getElementById('generate-btn');
+        const goalInput = document.getElementById('goal');
+        const dataFileInput = document.getElementById('data-file');
+        const loader = document.getElementById('loader');
+        const errorContainer = document.getElementById('error-container');
+        const resultsContent = document.getElementById('results-content');
+        const scenarioBtns = document.querySelectorAll('.scenario-btn');
+
+        const analysisApiUrl = 'http://127.0.0.1:5000/run-analysis';
+        const strategyApiUrl = 'http://127.0.0.1:5000/get-strategy';
+        
+        const scenarios = {
+            'sales_drop': 'My restaurant sales dropped significantly last month. I need a powerful and creative recovery strategy.',
+            'new_product': 'We are launching a new line of eco-friendly cleaning products. We need a marketing plan to reach environmentally conscious millennials.'
+        };
+
+        scenarioBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const scenario = btn.dataset.scenario;
+                goalInput.value = scenarios[scenario];
+            });
+        });
+
+        form.addEventListener('submit', async (event) => {
+            event.preventDefault();
+            const goal = goalInput.value;
+            const dataFile = dataFileInput.files[0];
+
+            errorContainer.style.display = 'none';
+            if (!goal.trim() || !dataFile) {
+                showError('Please provide both a business goal and a data file.');
+                return;
+            }
+
+            // --- Start of Two-Step Process ---
+            setLoadingState(true, 'Analyzing data...');
+            resultsContent.innerHTML = '';
+            
+            const formData = new FormData();
+            formData.append('goal', goal);
+            formData.append('data_file', dataFile);
+
+            try {
+                // --- STEP 1: RUN ANALYSIS ---
+                const analysisResponse = await fetch(analysisApiUrl, {
+                    method: 'POST',
+                    body: formData,
+                });
+                const analysisResults = await analysisResponse.json();
+                if (!analysisResponse.ok) throw new Error(analysisResults.error);
+
+                // Display initial results immediately
+                displayAnalysis(analysisResults);
+                updateLog(analysisResults.agent_log);
+
+                // --- STEP 2: GET STRATEGY ---
+                setLoadingState(true, '🧠 Generating AI strategy... (this may take a moment)');
+                const strategyResponse = await fetch(strategyApiUrl, {
+                    method: 'POST', // No body needed, server remembers the state
+                });
+                const strategyResults = await strategyResponse.json();
+                if (!strategyResponse.ok) throw new Error(strategyResults.error);
+
+                // Display the final results
+                displayStrategy(strategyResults);
+                updateLog(strategyResults.agent_log);
+                setLoadingState(false);
+
+            } catch (error) {
+                console.error('Error:', error);
+                showError(error.message);
+                setLoadingState(false);
+            }
+        });
+
+        function displayAnalysis(results) {
+            resultsContent.innerHTML = `
+                <div class="result-card" id="analysis-card">
+                    <h3>Data Analysis</h3>
+                    <pre>${results.analysis}</pre>
+                </div>
+                <div class="result-card" id="log-card">
+                    <h3>Agent Log</h3>
+                    <div id="agent-log-container"></div>
+                </div>
+            `;
+        }
+        
+        function displayStrategy(results) {
+            const sourceColor = results.strategy_source.includes('AI-Generated') ? 'var(--success-color)' : '#f0ad4e';
+            const strategyCard = document.createElement('div');
+            strategyCard.className = 'result-card';
+            strategyCard.innerHTML = `
+                <h3>Marketing Strategy <span class="strategy-source-label" style="background-color: ${sourceColor};">${results.strategy_source}</span></h3>
+                <pre>${results.strategy}</pre>
+            `;
+            // Insert strategy after analysis
+            resultsContent.insertBefore(strategyCard, document.getElementById('log-card'));
+        }
+
+        function updateLog(logMessages) {
+            const logContainer = document.getElementById('agent-log-container');
+            if (logContainer) {
+                logContainer.innerHTML = logMessages.join('<br>');
+                logContainer.scrollTop = logContainer.scrollHeight; // Auto-scroll to bottom
+            }
+        }
+
+        function setLoadingState(isLoading, message = '') {
+            if (isLoading) {
+                loader.textContent = message;
+                loader.style.display = 'block';
+                generateBtn.disabled = true;
+                generateBtn.textContent = 'Working...';
+            } else {
+                loader.style.display = 'none';
+                generateBtn.disabled = false;
+                generateBtn.textContent = '🚀 Generate Strategy';
+            }
+        }
+
+        function showError(message) {
+            errorContainer.textContent = `Error: ${message}`;
+            errorContainer.style.display = 'block';
+        }
+    </script>
+</body>
+</html>
+

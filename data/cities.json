@@ -1,0 +1,22 @@
+{
+  "cities": [
+    "Pune", "Mumbai", "Delhi", "Bangalore", "Hyderabad", "Chennai", "Kolkata",
+    "Ahmedabad", "Jaipur", "Surat", "Nagpur", "Lucknow", "Kanpur", "Patna",
+    "Indore", "Bhopal", "Thane", "Visakhapatnam", "Vadodara", "Nashik",
+    "Aurangabad", "Rajkot", "Amritsar", "Varanasi", "Agra", "Meerut",
+    "Jabalpur", "Coimbatore", "Kochi", "Mysore", "Noida", "Gurgaon",
+    
+    "New York", "Los Angeles", "Chicago", "San Francisco", "Boston",
+    "London", "Paris", "Berlin", "Rome", "Madrid",
+    "Tokyo", "Osaka", "Beijing", "Shanghai", "Hong Kong",
+    "Singapore", "Dubai", "Abu Dhabi", "Doha", "Istanbul",
+    "Sydney", "Melbourne", "Toronto", "Vancouver", "Mexico City",
+    "Sao Paulo", "Rio de Janeiro", "Buenos Aires", "Cape Town", "Johannesburg",
+    
+    "Seoul", "Busan", "Bangkok", "Jakarta", "Kuala Lumpur", "Hanoi",
+    "Manila", "Kathmandu", "Colombo", "Dhaka", "Karachi",
+    "Lahore", "Islamabad", "Tehran", "Baghdad", "Cairo",
+    "Moscow", "St. Petersburg", "Warsaw", "Prague", "Vienna",
+    "Zurich", "Geneva", "Brussels", "Amsterdam", "Stockholm"
+  ]
+}

@@ -2,3 +2,8 @@ flask
 flask-cors
 pandas
 numpy
+ollama
+matplotlib
+google-search-results
+selenium
+python-dotenv==1.0.0

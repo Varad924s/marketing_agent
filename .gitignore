@@ -1,7 +1,53 @@
+# Virtual environment
 venv/
+.venv/
+
+# Python cache
 __pycache__/
 *.pyc
 *.pyo
 *.pyd
+.pytest_cache/
+
+# Environment variables and credentials
 .env
+.env.*
+!.env.example
+*.key
+*.pem
+
+# Local databases
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+
+# Browser sessions and authentication
+linkedin_session/
+cookies.json
+storage_state.json
+
+# Debugging files
+linkedin_debug.html
+linkedin_feed_ready.png
+linkedin_login_ready.png
+content_insertion_failed.png
+
+# Local documents and datasets
+EDI_Documentation.docx
+sales_data*.csv
+
+# Temporary scripts
+hello.py
+quick_mastodon_test.py
+
+# Logs
+*.log
+logs/
+
+# IDE and OS files
+.vscode/
+.idea/
 .DS_Store
+Thumbs.db

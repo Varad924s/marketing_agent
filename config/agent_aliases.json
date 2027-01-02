@@ -1,0 +1,6 @@
+{
+  "action_agent": ["action agent", "marketing team", "social media manager", "publisher"],
+  "creative_strategist": ["creative strategist", "marketing strategist", "copywriter", "freelance photographer"],
+  "data_analyst": ["data analyst", "analyst"],
+  "google_ads_specialist": ["google ads specialist", "ads specialist", "googleads"]
+}
